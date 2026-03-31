@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOID | 黑白先锋艺术展</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Space+Grotesk:wght@300;600&display=swap');
+
+        /* === 基础设置 === */
+        :root {
+            --bg-color: #050505;
+            --text-color: #f0f0f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* 隐藏系统默认鼠标 */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* === 全局噪点纹理 === */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        /* === 自定义光标 (纯十字准星，无缩放动效) === */
+        .cursor {
+            position: fixed;
+            top: 0; left: 0;
+            width: 24px; height: 24px;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference; /* 核心：黑白反色 */
+            z-index: 10000;
+        }
+        /* 十字横线 */
+        .cursor::before {
+            content: ''; position: absolute;
+            top: 50%; left: 0; width: 100%; height: 2px;
+            background-color: white; transform: translateY(-50%);
+        }
+        /* 十字竖线 */
+        .cursor::after {
+            content: ''; position: absolute;
+            left: 50%; top: 0; height: 100%; width: 2px;
+            background-color: white; transform: translateX(-50%);
+        }
+
+        /* === 导航栏 === */
+        header {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+
+        .logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2rem; font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        nav { display: flex; gap: 2rem; }
+
+        nav a {
+            color: #fff; text-decoration: none;
+            font-size: 0.9rem; text-transform: uppercase;
+            position: relative; opacity: 0.5; transition: opacity 0.3s;
+        }
+
+        nav a.active, nav a:hover { opacity: 1; }
+        
+        nav a::after {
+            content: ''; position: absolute;
+            width: 100%; height: 1px;
+            bottom: -5px; left: 0; background-color: #fff;
+            transform: scaleX(0); transform-origin: right;
+            transition: transform 0.4s ease;
+        }
+        nav a.active::after, nav a:hover::after {
+            transform: scaleX(1); transform-origin: left;
+        }
+
+        /* === 页面容器与切换动画 === */
+        main { position: relative; width: 100vw; min-height: 100vh; padding-top: 100px; }
+        .page {
+            position: absolute; top: 100px; left: 0; width: 100%;
+            padding: 0 4rem 4rem 4rem;
+            opacity: 0; visibility: hidden;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease, visibility 0.6s;
+        }
+        .page.active {
+            opacity: 1; visibility: visible;
+            transform: translateY(0);
+            position: relative; top: 0;
+        }
+
+        /* === Page 1: 首页 (HOME) === */
+        .hero { height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
+        .glitch-text {
+            font-family: 'Oswald', sans-serif; font-size: 12vw; font-weight: 700;
+            text-transform: uppercase; line-height: 1; position: relative;
+        }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text); position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; background: var(--bg-color);
+        }
+        .glitch-text::before { left: 4px; text-shadow: -2px 0 #fff; clip-path: inset(20% 0 80% 0); animation: glitch 3s infinite linear alternate-reverse; }
+        .glitch-text::after { left: -4px; text-shadow: 2px 0 #888; clip-path: inset(80% 0 5% 0); animation: glitch 2.5s infinite linear alternate-reverse; }
+        
+        .spinning-shape {
+            position: absolute; right: 10%; top: 10%; width: 120px; height: 120px;
+            border: 1px solid #fff; border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            animation: spin 8s linear infinite;
+        }
+
+        .marquee-container {
+            background-color: #fff; color: #000; padding: 1.5rem 0;
+            overflow: hidden; white-space: nowrap; transform: rotate(-2deg) scale(1.05); margin-top: 5rem;
+        }
+        .marquee-content { display: inline-block; font-family: 'Oswald', sans-serif; font-size: 2rem; font-weight: 700; animation: scrollText 15s linear infinite; }
+        .marquee-content span { margin: 0 2rem; }
+
+        /* === Page 2: 画廊 (GALLERY) === */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; }
+        .art-item { position: relative; overflow: hidden; aspect-ratio: 3/4; opacity: 0; transform: translateY(50px); transition: all 0.8s ease; }
+        .art-item.reveal { opacity: 1; transform: translateY(0); }
+        .art-item img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); transition: transform 1s ease, filter 0.5s ease; }
+        .art-item:hover img { transform: scale(1.05); filter: grayscale(100%) contrast(150%) brightness(0.6); }
+        .art-info { position: absolute; bottom: 0; left: 0; width: 100%; padding: 2rem; background: linear-gradient(transparent, #000); transform: translateY(100%); transition: transform 0.5s ease; }
+        .art-item:hover .art-info { transform: translateY(0); }
+        .art-info h3 { font-family: 'Oswald', sans-serif; font-size: 1.5rem; text-transform: uppercase; }
+
+        /* === Page 3: 艺术家 (ARTISTS) === */
+        .artist-list { list-style: none; border-top: 2px solid #333; }
+        .artist-list li {
+            font-family: 'Oswald', sans-serif; font-size: 4vw; border-bottom: 2px solid #333;
+            padding: 2rem 0; text-transform: uppercase; transition: padding 0.3s ease; position: relative;
+        }
+        .artist-list li:hover { padding-left: 2rem; color: #888; }
+        /* 艺术家悬浮图片预览动效 */
+        .artist-preview {
+            position: fixed; top: 50%; left: 60%; transform: translate(-50%, -50%) scale(0.9);
+            width: 300px; height: 400px; background-size: cover; background-position: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease, transform 0.4s ease;
+            filter: grayscale(100%); z-index: -1;
+        }
+        .artist-list:hover ~ .artist-preview { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+        /* === Page 4: 展览 (EXHIBITION) === */
+        .exhibition-layout { display: flex; gap: 4rem; justify-content: space-between; align-items: center; min-height: 70vh; }
+        .exhibition-text h2 { font-family: 'Oswald', sans-serif; font-size: 5rem; line-height: 1; margin-bottom: 2rem; }
+        .exhibition-text p { max-width: 400px; color: #aaa; line-height: 1.6; margin-bottom: 2rem; }
+        .exhibition-visual { width: 50%; height: 60vh; background: url('https://images.unsplash.com/photo-1543857778-c4a1a3e0b2eb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover; filter: grayscale(100%); position: relative; overflow: hidden; }
+        .exhibition-visual::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: rgba(255,255,255,0.1); transform: skewX(-20deg); animation: flash 4s infinite;
+        }
+
+        /* === Page 5: 联系 (CONTACT) === */
+        .contact-container { text-align: center; max-width: 600px; margin: 0 auto; padding-top: 5vh; }
+        .contact-container h1 { font-family: 'Oswald', sans-serif; font-size: 6rem; margin-bottom: 3rem; }
+        form { display: flex; flex-direction: column; gap: 2rem; }
+        input, textarea {
+            background: none; border: none; border-bottom: 2px solid #555; color: #fff;
+            padding: 1rem 0; font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem;
+            outline: none; transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus { border-bottom-color: #fff; }
+        button {
+            background: #fff; color: #000; border: none; padding: 1.5rem; font-size: 1.2rem;
+            font-family: 'Oswald', sans-serif; text-transform: uppercase; font-weight: 700;
+            margin-top: 2rem; transition: background 0.3s, color 0.3s;
+        }
+        button:hover { background: #000; color: #fff; border: 2px solid #fff; }
+
+        /* === 动画 Keyframes === */
+        @keyframes glitch {
+            0% { clip-path: inset(20% 0 80% 0); transform: translate(-2px, 1px); }
+            20% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -1px); }
+            40% { clip-path: inset(40% 0 50% 0); transform: translate(-2px, 2px); }
+            60% { clip-path: inset(80% 0 5% 0); transform: translate(2px, -2px); }
+            80% { clip-path: inset(10% 0 70% 0); transform: translate(-1px, 1px); }
+            100% { clip-path: inset(30% 0 50% 0); transform: translate(1px, -1px); }
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes scrollText { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @keyframes flash { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
+
+        @media (max-width: 768px) {
+            header { padding: 1.5rem; flex-direction: column; gap: 1rem; }
+            .page { padding: 0 1.5rem 2rem 1.5rem; }
+            .exhibition-layout { flex-direction: column; }
+            .exhibition-visual { width: 100%; }
+            .artist-preview { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 十字准星光标 -->
+    <div class="cursor" id="cursor"></div>
+
+    <header>
+        <div class="logo">VOID.</div>
+        <nav>
+            <a href="#home" class="nav-link active" data-target="home">首页</a>
+            <a href="#gallery" class="nav-link" data-target="gallery">画廊</a>
+            <a href="#artists" class="nav-link" data-target="artists">艺术家</a>
+            <a href="#exhibition" class="nav-link" data-target="exhibition">展览</a>
+            <a href="#contact" class="nav-link" data-target="contact">联系</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Page 1: 首页 -->
+        <div class="page active" id="home">
+            <section class="hero">
+                <div class="spinning-shape"></div>
+                <div class="glitch-text" data-text="BRUTALISM">BRUTALISM</div>
+                <div class="glitch-text" data-text="AESTHETIC">AESTHETIC</div>
+            </section>
+            <div class="marquee-container">
+                <div class="marquee-content">
+                    <span>NO COLOR</span> • <span>PURE FORM</span> • <span>AVANT-GARDE</span> • <span>DISTORTION</span> • 
+                    <span>NO COLOR</span> • <span>PURE FORM</span> • <span>AVANT-GARDE</span> • <span>DISTORTION</span> •
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 2: 画廊 -->
+        <div class="page" id="gallery">
+            <div class="gallery-grid">
+                <article class="art-item">
+                    <img src="https://images.unsplash.com/photo-1604871000636-074fa5117945?auto=format&fit=crop&w=600&q=80" alt="Art 1">
+                    <div class="art-info"><h3>Structure 01</h3><p>Mixed Media, 2023</p></div>
+                </article>
+                <article class="art-item">
+                    <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=600&q=80" alt="Art 2">
+                    <div class="art-info"><h3>Void Space</h3><p>Digital Render, 2024</p></div>
+                </article>
+                <article class="art-item">
+                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80" alt="Art 3">
+                    <div class="art-info"><h3>Flow State</h3><p>Photography, 2022</p></div>
+                </article>
+                <article class="art-item">
+                    <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=600&q=80" alt="Art 4">
+                    <div class="art-info"><h3>Silent Echo</h3><p>Oil on Canvas, 2023</p></div>
+                </article>
+                <article class="art-item">
+                    <img src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=600&q=80" alt="Art 5">
+                    <div class="art-info"><h3>Abstract Mind</h3><p>Installation, 2024</p></div>
+                </article>
+                <article class="art-item">
+                    <img src="https://images.unsplash.com/photo-1605721911519-3dfeb3be25e7?auto=format&fit=crop&w=600&q=80" alt="Art 6">
+                    <div class="art-info"><h3>Distortion</h3><p>Digital Art, 2023</p></div>
+                </article>
+            </div>
+        </div>
+
+        <!-- Page 3: 艺术家 -->
+        <div class="page" id="artists">
+            <ul class="artist-list">
+                <li data-img="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80">01. ELARA VANCE</li>
+                <li data-img="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80">02. JULIAN KROSS</li>
+                <li data-img="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=400&q=80">03. MIA TURING</li>
+                <li data-img="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80">04. DAMIEN H.</li>
+            </ul>
+            <div class="artist-preview" id="artistPreview"></div>
+        </div>
+
+        <!-- Page 4: 展览 -->
+        <div class="page" id="exhibition">
+            <div class="exhibition-layout">
+                <div class="exhibition-text">
+                    <h2>THE<br>ABYSS<br>EXPO</h2>
+                    <p>探索黑白边界的无限可能。本期展览汇集了全球顶尖的粗野主义艺术家，通过数字媒体、雕塑与架上绘画，打破色彩的固有认知。</p>
+                    <p style="font-family: 'Oswald', sans-serif; font-size: 1.5rem;">2024.10.15 — 2024.12.30</p>
+                </div>
+                <div class="exhibition-visual"></div>
+            </div>
+        </div>
+
+        <!-- Page 5: 联系 -->
+        <div class="page" id="contact">
+            <div class="contact-container">
+                <h1>SAY HELLO</h1>
+                <form onsubmit="event.preventDefault();">
+                    <input type="text" placeholder="YOUR NAME">
+                    <input type="email" placeholder="YOUR EMAIL">
+                    <textarea rows="4" placeholder="MESSAGE"></textarea>
+                    <button type="submit">SEND TRANSMISSION</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // === 1. 十字准星光标跟随逻辑 ===
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            // 直接改变位置，无缩放/点击特效
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // === 2. SPA 单页面切换逻辑 ===
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // 移除所有激活状态
+                navLinks.forEach(l => l.classList.remove('active'));
+                pages.forEach(p => p.classList.remove('active'));
+                
+                // 为当前点击项添加激活状态
+                this.classList.add('active');
+                const targetId = this.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+                
+                // 切换页面时回到顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                // 触发画廊页面的滚动加载重置
+                if(targetId === 'gallery') {
+                    setTimeout(initGalleryReveal, 100);
+                }
+            });
+        });
+
+        // === 3. 画廊滚动侦测动效 (Scroll Reveal) ===
+        function initGalleryReveal() {
+            const artItems = document.querySelectorAll('.art-item');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('reveal');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            artItems.forEach(item => {
+                item.classList.remove('reveal'); // 重置状态
+                observer.observe(item);
+            });
+        }
+        // 初始化一次
+        initGalleryReveal();
+
+        // === 4. 艺术家列表悬浮图片展示动效 ===
+        const artistItems = document.querySelectorAll('.artist-list li');
+        const previewBox = document.getElementById('artistPreview');
+
+        artistItems.forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                const imgUrl = this.getAttribute('data-img');
+                previewBox.style.backgroundImage = `url(${imgUrl})`;
+            });
+        });
+    </script>
+</body>
+</html>
